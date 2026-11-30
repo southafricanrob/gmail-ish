@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Sparky Mail",
+  "version": "0.8.1",
+  "description": "A quieter desktop layout for Gmail.",
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/mail/u/*"],
+      "css": ["gmail.css"]
+    }
+  ]
+}
