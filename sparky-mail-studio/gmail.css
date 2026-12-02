@@ -1,0 +1,616 @@
+/* Keep the skin on desktop Gmail's navigation, inbox, and reading pane. */
+@media (min-width: 760px) and (forced-colors: none) {
+  :root {
+    --sparky-rail-width: 208px;
+    --sparky-space-1: 4px;
+    --sparky-space-2: 8px;
+    --sparky-space-3: 12px;
+    --sparky-space-4: 16px;
+    --sparky-radius-control: 8px;
+    --sparky-radius-card: 12px;
+    --sparky-surface: rgb(var(--gm3-sys-color-surface-rgb, 255, 255, 255));
+    --sparky-ink: rgb(var(--gm3-sys-color-on-surface-rgb, 32, 33, 36));
+    --sparky-muted: rgb(var(--gm3-sys-color-on-surface-variant-rgb, 68, 71, 70));
+    --sparky-field: color-mix(in srgb, var(--sparky-surface) 95%, var(--sparky-ink));
+    --sparky-nav-surface: #34475a;
+    --sparky-nav-text: #e4eaf2;
+    --sparky-nav-muted: #bdcad9;
+    --sparky-nav-hover: #303d4e;
+    --sparky-nav-active: #3a4d65;
+    --sparky-action: #34495a;
+    --sparky-on-action: #fff;
+    --sparky-secondary: #e4ebef;
+    --sparky-on-secondary: #293f50;
+    --sparky-reader: var(--sparky-surface);
+  }
+
+  /* Gmail positions menus outside the mail shell; frame only the app itself. */
+  body:has(> .tVu25 header#gb) {
+    background: color-mix(in srgb, var(--sparky-surface) 89%, #53616b);
+  }
+
+  body > .tVu25:has(header#gb) {
+    --sparky-frame-space: 14px;
+    box-sizing: border-box;
+    margin: var(--sparky-frame-space);
+    height: calc(100dvh - 2 * var(--sparky-frame-space));
+    min-height: 0;
+    width: auto;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--sparky-ink) 14%, var(--sparky-surface));
+    border-radius: 23px;
+    box-shadow: 0 2px 8px rgb(35 43 51 / 7%);
+    background: var(--sparky-surface);
+  }
+
+  /* Gmail's fixed theme backdrop otherwise extends beyond the rounded shell. */
+  body > .tVu25:has(header#gb) > .yL > .wl {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    clip-path: inset(0 round 22px);
+  }
+
+  body > .tVu25:has(header#gb) > .nH {
+    max-width: 100%;
+  }
+
+  /* Gmail's inline pane heights are measured against the full window. */
+  .tVu25:has(header#gb) > .nH:has(.bkL),
+  .tVu25:has(header#gb) > .nH > .nH:has(> .bkL) {
+    height: 100%;
+  }
+
+  .tVu25 > .nH > .nH:has(> .bkL) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tVu25 .bkL { min-height: 0; }
+  .bkK .Tm:has(.Nr > .Nu) { container-type: size; }
+  .bkK .Tm .bGI:has(> .Nr > .Nu) { max-height: 100cqh; }
+  .bkK .bGI > .Nr { min-height: 0; }
+  .bkK .Nr > .Nu { max-height: 100%; }
+
+  :is(.Nu, .Tm):has(tr.zA) {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  :is(.Nu, .Tm)[data-sparky-scrolling]:has(tr.zA) {
+    scrollbar-color: color-mix(in srgb, var(--sparky-muted) 46%, transparent) transparent;
+  }
+
+  /* The Workspace wordmark and account link are siblings in the branded pill. */
+  header#gb .gb_lb:has(.gbii) > .gb_rb { display: none; }
+  header#gb .gb_lb:has(.gbii) {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  header#gb[role="banner"] {
+    background-color: var(--sparky-surface);
+    color: var(--sparky-ink);
+  }
+
+  /* Extend the open mail sidebar behind the menu and wordmark. */
+  body:has(.bkL > .aqn.aIH.apV:not(.aBA, .aJu, .bym)) header#gb {
+    --sparky-header-direction: to right;
+    background-image: linear-gradient(var(--sparky-header-direction), var(--sparky-nav-surface) var(--sparky-rail-width), transparent var(--sparky-rail-width));
+  }
+
+  body:has(.bkL > .aqn.aIH.apV:not(.aBA, .aJu, .bym)) header#gb:dir(rtl) {
+    --sparky-header-direction: to left;
+  }
+
+  /* Keep Gmail’s own logo aligned with the open mail sidebar. */
+  body:has(.bkL > .aqn.aIH.apV:not(.aBA, .aJu, .bym)) header#gb .gb_Pd:has(.gb_id img) {
+    flex: 0 0 var(--sparky-rail-width);
+    min-inline-size: 0;
+    padding-inline-start: 16px;
+    box-sizing: border-box;
+  }
+
+  body:has(.bkL > .aqn.aIH.apV:not(.aBA, .aJu, .bym)) header#gb .gb_id img {
+    filter: brightness(0) invert(var(--studio-icon-invert, .94));
+  }
+
+  header#gb .lRwCV:has(> [role="button"][aria-label="Studio" i]) {
+    display: none;
+  }
+
+  /* Hide header launchers at their buttons, leaving search and pop-up menus intact. */
+  header#gb :is(button, a, [role="button"]):is(
+    [aria-label="Main menu" i], [aria-label="Support" i], [aria-label="Help" i],
+    [aria-label="Quick help" i], [aria-label="Google apps" i],
+    [aria-label="Studio" i],
+    [data-tooltip="Support" i],
+    [data-tooltip="Help" i],
+    [href*="about.google/products"]
+  ):not(form *, [role="menu"] *, [role="dialog"] *) {
+    display: none !important;
+  }
+
+  header#gb .gb_6e:has(> form[role="search"]) {
+    padding-inline: var(--sparky-space-3);
+  }
+
+  header#gb form[role="search"] {
+    margin-inline-start: 0;
+  }
+
+  header#gb form[role="search"]:not(:focus-within) {
+    border-radius: var(--sparky-radius-control);
+    background-color: var(--sparky-field);
+    box-shadow: none;
+  }
+
+  header#gb form[role="search"]:not(:focus-within) input[name="q"] {
+    color: var(--sparky-ink);
+  }
+
+  header#gb form[role="search"]:not(:focus-within) input[name="q"]::placeholder {
+    color: var(--sparky-muted);
+    opacity: 1;
+  }
+
+  header#gb .lJradf {
+    background-color: transparent;
+    color: var(--sparky-ink);
+  }
+
+  header#gb :is(.gb_od, .zo > [role="button"], .FI > [role="button"], .lRwCV > [role="button"], .gb_L .gb_C, .lJradf) svg,
+  header#gb form[role="search"]:not(:focus-within) button svg {
+    color: var(--sparky-muted);
+    fill: currentColor;
+  }
+
+  /* The Mail picker item carries the active state while Mail is open. */
+  .bkL > .aeN[role="navigation"]:has(> .Xa.W8.apV) {
+    display: none;
+  }
+
+  .bkL > .aqn.aIH {
+    background-color: var(--sparky-nav-surface);
+    color: var(--sparky-nav-text);
+  }
+
+  /* Gmail owns the width in its collapsed and icon-only states. */
+  .bkL > .aqn.aIH:not(.aBA, .aJu, .bym) {
+    flex: 0 0 var(--sparky-rail-width);
+    inline-size: var(--sparky-rail-width);
+    min-inline-size: var(--sparky-rail-width);
+  }
+
+  .bkL > .aqn.aIH .wT div.TO:has(> .TN) {
+    border-radius: var(--sparky-radius-control);
+  }
+
+  .bkL > .aqn.aIH .wT :is(.TO:has(> .TN), .n4):is(:hover, :focus-within) {
+    background-color: var(--sparky-nav-hover);
+  }
+
+  .bkL > .aqn.aIH .wT .TO.nZ:has(> .TN) {
+    background-color: var(--sparky-nav-active);
+  }
+
+  .bkL > .aqn.aIH .wT :is(.n0, .n4, .bsU, .CL > a.CK) {
+    color: var(--sparky-nav-text);
+  }
+
+  .bkL > .aqn.aIH .wT .TO.nZ .TN .n0,
+  .bkL > .aqn.aIH .wT .n4 .CJ {
+    color: var(--sparky-nav-text) !important;
+  }
+
+  .bkL > .aqn.aIH .aAw .aAv {
+    color: var(--sparky-nav-muted);
+  }
+
+  /* Gmail supplies these monochrome icons as background images. */
+  .bkL > .aqn.aIH .wT .CL:has(> a.CK)::before,
+  .bkL > .aqn.aIH .wT .TN > .TH[role="link"],
+  .bkL > .aqn.aIH :is(.wT .qj:not([style]), .wT .n4 .G-asx, .aAw .aAu) {
+    filter: brightness(0) invert(var(--studio-icon-invert, 1)) opacity(0.82);
+  }
+
+  .bkL > .aqn.aIH .wT :is(.TO:has(.n0:focus-visible), .n4:focus-visible) {
+    outline: 2px solid #adcaff;
+    outline-offset: -2px;
+  }
+
+  .bkL > .aqn.aIH .aic .z0 > .L3 {
+    height: 46px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: var(--sparky-radius-control);
+    background-color: var(--sparky-secondary);
+    color: var(--sparky-on-secondary);
+    font-weight: 600;
+    box-shadow: none;
+  }
+
+  .bkL > .aqn.aIH:not(.aBA, .aJu, .bym) .aic .z0 > .L3 {
+    flex: 1;
+    margin-inline: var(--sparky-space-3);
+    padding-inline: var(--sparky-space-4);
+    gap: var(--sparky-space-4);
+    justify-content: flex-start;
+  }
+
+  .bkL > .aqn.aIH .aic .z0 > .L3::before {
+    background-size: 20px;
+    filter: brightness(0) opacity(0.8);
+  }
+
+  .bkL > .aqn.aIH:not(.aBA, .aJu, .bym) .aic .z0 > .L3::before {
+    inline-size: 20px;
+    min-inline-size: 20px;
+    margin: 0;
+  }
+
+  .bkL > .aqn.aIH .aic .z0 > .L3:is(:hover, :focus-visible) {
+    background-color: color-mix(in srgb, var(--sparky-secondary) 90%, white);
+  }
+
+  .bkL > .aqn.aIH .aic .z0 > .L3:focus-visible {
+    outline: 2px solid #adcaff;
+    outline-offset: 2px;
+  }
+
+  :is(main, [role="main"]):has(tr.zA) > .G-atb {
+    box-shadow: inset 0 -1px color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  /* Keep occasional actions accessible, with full emphasis during bulk selection. */
+  @media (hover: hover) and (pointer: fine) {
+    :is(main, [role="main"]):has(.Nu .hx):not(:has(tr.zA [aria-checked="true"])) > .G-atb:not(:hover, :focus-within) :is(.nN, .VJ, .mw, .YbPwIc)[role="button"] {
+      opacity: 0.7;
+    }
+  }
+
+  /* Gmail stacks cells in its narrow split inbox. Keep its native cell heights there. */
+  :is(main, [role="main"]) tr.zA:not(.s00Hgd) > td.xY {
+    height: 44px;
+  }
+
+  :is(main, [role="main"]) tr.zA.s00Hgd {
+    padding-block: var(--sparky-space-2);
+  }
+
+  :is(main, [role="main"]) tr.zA.yO:not(.aps, .x7, :hover, :focus-within) {
+    background-color: var(--sparky-surface);
+  }
+
+  :is(main, [role="main"]) tr.zA.aps > td.PF::before {
+    background-color: var(--sparky-action);
+  }
+
+  :is(main, [role="main"]) tr.zA.aps:not(.x7) {
+    background-color: color-mix(in srgb, var(--sparky-surface) 90%, var(--studio-selection, rgb(var(--gm3-sys-color-primary-rgb, 34, 115, 210))));
+    border-radius: 10px;
+  }
+
+  :is(main, [role="main"]) tr.zA .a4W .y2 {
+    font-size: 0.93em;
+    color: color-mix(in srgb, var(--sparky-muted) 84%, var(--sparky-surface));
+  }
+
+  :is(main, [role="main"]) tr.zA.yO :is(.yW, .a4W .bog) {
+    font-weight: 400;
+  }
+
+  :is(main, [role="main"]) tr.zA.zE :is(.yW, .a4W .bog) {
+    font-weight: 700;
+  }
+
+  :is(main, [role="main"]) tr.zA .yi .ar,
+  :is(main, [role="main"]) tr.zA .yi .ar > .at {
+    border-radius: 999px;
+  }
+
+  :is(main, [role="main"]) tr.zA .yi .at > .av {
+    padding-inline: var(--sparky-space-2);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  /* Share the preview line with useful labels in the split inbox. */
+  :is(main, [role="main"]) tr.zA.s00Hgd > td.a4W {
+    height: auto;
+  }
+
+  :is(main, [role="main"]) tr.zA.s00Hgd .a4W .xT {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 4px;
+  }
+
+  :is(main, [role="main"]) tr.zA.s00Hgd .xT > .y6 {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  :is(main, [role="main"]) tr.zA.s00Hgd .xT > .y2 {
+    grid-area: 2 / 1;
+    min-inline-size: 0;
+  }
+
+  :is(main, [role="main"]) tr.zA.s00Hgd .xT > .yi:has(.ar) {
+    grid-area: 2 / 2;
+    max-inline-size: 10ch;
+    overflow: hidden;
+    margin-inline: 0;
+  }
+
+  :is(main, [role="main"]) tr.zA.s00Hgd .yi > .ar:has(.at:is([title="jasper/to-archive"], [title="jasper/to-delete"])) {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(main, [role="main"]) tr.zA:not(:hover, :focus-within, .x7, [tabindex="0"]) :is(.oZ-x3 [aria-checked="false"], .apU [aria-label="Not starred"]) {
+      opacity: 0;
+    }
+  }
+
+  /* Colour each reading-pane surface so the gaps and scroll area match. */
+  :is(main, [role="main"]) :is(.Nu, .ao9, .a98.iY):has(.hx > [role="list"]) {
+    background-color: var(--sparky-reader);
+  }
+
+  /* Gmail paints both the sticky footer and its inner action bar white. */
+  .a98.iY .btDi4d:has(.amr .amn) {
+    background-color: var(--sparky-reader);
+    padding-inline: var(--sparky-space-4);
+  }
+
+  .a98.iY .btDi4d .amr .nr:has(> .amn) {
+    background-color: transparent;
+  }
+
+  /* Gmail sets a minimum width on three nested reader surfaces. */
+  .Nu .ao9:has(.hx > [role="list"]),
+  .Nu .ao9 .a98.iY,
+  .Nu .a98.iY .hx {
+    min-inline-size: 0;
+  }
+
+  .Nu .a98.iY .byY:has(.hP) {
+    padding-inline: var(--sparky-space-4);
+  }
+
+  .Nu .a98.iY .byY:has(.hP) > :first-child {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* A signature banner takes less space while writing. */
+  [contenteditable="true"][role="textbox"] .gmail_signature img {
+    max-block-size: 56px;
+    max-inline-size: 100%;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  /* Revealed replies can use different row markup. Inset their common list once. */
+  .hx > [role="list"] {
+    padding-inline: var(--sparky-space-4);
+    box-sizing: border-box;
+  }
+
+  .hx [role="list"] .h7[role="listitem"][aria-expanded="true"] {
+    margin-block: var(--sparky-space-4);
+    padding-block: var(--sparky-space-3);
+    padding-inline: 0;
+    border: 0;
+    box-shadow: none;
+    border-radius: var(--sparky-radius-card);
+    background-color: var(--sparky-surface);
+  }
+
+  .hx > [role="list"] > .kv[role="listitem"][aria-expanded="false"] {
+    margin-block: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background-color: transparent;
+  }
+
+  /* Keep Gmail's original timestamp available on hover and keyboard focus. */
+  .hx [data-sparky-relative]:not(:hover, :focus) {
+    font-size: 0;
+  }
+
+  .hx [data-sparky-relative]:not(:hover, :focus)::after {
+    content: attr(data-sparky-relative);
+    font-size: 0.8125rem;
+  }
+
+  /* A count control or an open card supplies its own separation. */
+  .hx > [role="list"] > .kv[role="listitem"][aria-expanded="false"]:has(+ .kv[role="listitem"][aria-expanded="false"]) {
+    border-block-end: 1px solid color-mix(in srgb, var(--sparky-ink) 12%, transparent);
+  }
+
+  /* Remove Gmail's message-header rule inside the card. */
+  .hx > [role="list"] > .h7[role="listitem"][aria-expanded="true"] > .Bk,
+  .hx > [role="list"] > .h7[role="listitem"][aria-expanded="true"] > .Bk > .G3,
+  .hx > [role="list"] > .h7[role="listitem"][aria-expanded="true"] > .Bk > .G3 > .adn {
+    border-block-start: 0;
+  }
+
+  .hx > [role="list"] > .kv[aria-expanded="false"]:not(:hover, :focus-within) > .Bk,
+  .hx > [role="list"] > .kv[aria-expanded="false"]:not(:hover, :focus-within) > .Bk > .G3 {
+    background-color: transparent;
+  }
+
+  .bkL > .aqn.aIH {
+    background-image: linear-gradient(155deg, transparent 10%, var(--studio-mid, #314b5b) 54%, var(--studio-end, #48676b));
+  }
+
+  .bkL > .aqn.aIH .aic .z0 > .L3,
+  header#gb form[role="search"]:not(:focus-within) {
+    border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%);
+  }
+
+  .a98.iY .byY .hP {
+    font-size: 21px;
+    line-height: 1.3;
+  }
+
+  .a98.iY :is(.byY:has(.hP), .hx) {
+    box-sizing: border-box;
+    max-inline-size: 880px;
+    margin-inline: auto;
+  }
+
+  .sparky-thread-tools { margin-inline: var(--sparky-space-4); }
+  .sparky-thread-tools [data-history] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+    padding: 5px 8px;
+    border: 0;
+    border-block: 1px solid color-mix(in srgb, var(--sparky-muted) 15%, transparent);
+    background: transparent;
+    color: var(--sparky-muted);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+  }
+
+  .sparky-thread-tools [data-history]:hover { background: var(--sparky-field); }
+  .sparky-thread-tools [data-history]::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    margin-inline: auto 6px;
+  }
+  .sparky-thread-tools [aria-expanded="true"]::after { transform: rotate(225deg); }
+  .sparky-history-avatars { display: inline-flex; align-items: center; }
+  .sparky-history-avatars span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--sparky-surface);
+    border-radius: 50%;
+    background: #dce6ef;
+    color: #435a70;
+    font: 600 10px/1 system-ui, sans-serif;
+  }
+  .sparky-history-avatars span + span { margin-inline-start: -6px; background: #dce8df; }
+  .sparky-thread-tools button[hidden],
+  .hx > [role="list"][data-sparky-folded] > [data-sparky-earlier] {
+    display: none;
+  }
+
+  :is(html, body, div, main, section)[style*="--sparky-reader-anchor"] {
+    anchor-name: var(--sparky-reader-anchor);
+  }
+
+  .a98.iY:has(> .sparky-action-dock:not([hidden])) {
+    padding-block-end: 60px;
+  }
+
+  .a98.iY:has(> .sparky-action-dock:not([hidden])) .amr .amn:not(:has([contenteditable="true"])),
+  .a98.iY .gH :is([aria-label="Add reaction" i], [data-tooltip="Add reaction" i]) {
+    display: none !important;
+  }
+
+  .sparky-action-dock[hidden] { display: none; }
+
+  .sparky-action-dock {
+    position: fixed;
+    left: anchor(center);
+    bottom: calc(anchor(bottom) + 8px);
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    inline-size: fit-content;
+    margin-inline: auto;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid color-mix(in srgb, var(--sparky-muted) 17%, transparent);
+    border-radius: 999px;
+    background: var(--sparky-field);
+    box-shadow: 0 2px 8px rgb(27 44 65 / 10%);
+  }
+
+  .sparky-action-dock button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    font: 500 13px/1 system-ui, sans-serif;
+    color: var(--sparky-muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  /* Gmail renders the invite summary outside the sender's message. The note
+     action is a link inside a painted wrapper, while the RSVPs are buttons. */
+  .hx .oEssId :is(.KZrxvd, button[aria-haspopup="menu"]),
+  .sparky-action-dock button {
+    background-color: var(--sparky-secondary) !important;
+    color: var(--sparky-on-secondary) !important;
+  }
+
+  .hx .oEssId button.jMHA3b,
+  .dC > .T-I-atl[role="button"],
+  [role="dialog"] .T-I-atl[role="button"]:not(.a3s *, [contenteditable="true"] *),
+  .sparky-action-dock button:first-child {
+    background-color: var(--sparky-action) !important;
+    color: var(--sparky-on-action) !important;
+  }
+
+  .hx .oEssId :is(.UywwFc-anl, .FOBRw-anl, .wX4xVc-JX-ank-Rtc0Jf) {
+    color: inherit;
+  }
+
+  .hx .oEssId :is([aria-pressed="true"], [aria-checked="true"], [aria-expanded="true"]):is(button, .KZrxvd) {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+
+  :is(.hx .oEssId :is(.KZrxvd, button), .dC > .T-I-atl, .sparky-action-dock button):hover:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  :is(.hx .oEssId :is(.KZrxvd, button, a), .dC > .T-I-atl, .sparky-action-dock button, .sparky-thread-tools button):focus-visible {
+    outline: 2px solid var(--sparky-ink);
+    outline-offset: 2px;
+  }
+
+  /* Gmail keeps its own icons and indicators for stars, warnings and status. */
+  :is(.G-atb, .gH, .aDh) [role="button"]:where(:hover, :focus-visible):not([aria-disabled="true"], .T-I-atl, .a3s *, [contenteditable="true"] *) {
+    background-color: var(--sparky-field);
+  }
+  .sparky-action-dock button:disabled { opacity: .55; cursor: default; }
+  .sparky-action-dock svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+}
