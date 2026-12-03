@@ -1,8 +1,7 @@
 // Gmail renders the full date and relative time together as one string.
 (() => {
   const selector = '.hx :is(.kv, .h7) .g3';
-  const desktop = matchMedia('(min-width: 760px) and (forced-colors: none)');
-  const observer = new MutationObserver(records => {
+  function onChange(records) {
     for (const record of records) {
       const parent = record.target.nodeType === Node.ELEMENT_NODE
         ? record.target : record.target.parentElement;
@@ -15,7 +14,7 @@
         node.querySelectorAll(selector).forEach(update);
       }
     }
-  });
+  }
 
   function update(element) {
     if (element.closest('.a3s, [contenteditable="true"]')) return;
@@ -39,16 +38,13 @@
     }
   }
 
-  function sync() {
-    observer.disconnect();
-    if (desktop.matches) {
-      document.querySelectorAll(selector).forEach(update);
-      observer.observe(document.body, { childList: true, characterData: true, subtree: true });
-    } else {
-      document.querySelectorAll('[data-sparky-relative]').forEach(reset);
-    }
-  }
-
-  desktop.addEventListener('change', sync);
-  sync();
+  watchThreadRoots('.hx', root => {
+    root.querySelectorAll(selector).forEach(update);
+    const observer = new MutationObserver(onChange);
+    observer.observe(root, { childList: true, characterData: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      root.querySelectorAll('[data-sparky-relative]').forEach(reset);
+    };
+  });
 })();

@@ -1,11 +1,7 @@
 // Keep Gmail's own message list, editor and actions in place as it switches threads.
 (() => {
-  const desktop = matchMedia('(min-width: 760px) and (forced-colors: none)');
   const views = new Map();
-  const listSelector = '.a98.iY .hx > [role="list"]';
-  const dirtyPanels = new Set();
-  let discover = true;
-  let frame = 0;
+  const listSelector = '.hx > [role="list"]';
   let readerId = 0;
 
   function button(label) {
@@ -52,6 +48,7 @@
     view.dock.setAttribute('role', 'group');
     view.dock.setAttribute('aria-label', 'Message actions');
     view.actions = {};
+    view.revealedGroups = new WeakSet();
     let viewport = panel.parentElement;
     while (viewport && !/^(auto|scroll)$/.test(getComputedStyle(viewport).overflowY)) {
       viewport = viewport.parentElement;
@@ -94,20 +91,25 @@
   function refresh(view) {
     const { list, panel } = view;
     const children = Array.from(list.children);
-    const firstOpen = children.findIndex(row => row.matches('.h7[aria-expanded="true"]'));
+    const latest = children.findLastIndex(row => row.matches('.kv, .h7'));
     const rows = [];
+    const groups = [];
     let count = 0;
     for (const [index, row] of children.entries()) {
       let earlier = false;
-      if (index < firstOpen) {
-        if (row.matches('.kv[aria-expanded="false"]')) {
+      if (index < latest && !row.querySelector('[contenteditable="true"]')) {
+        if (row.matches('.kv, .h7')) {
           earlier = true;
           rows.push(row);
           count++;
-        } else if (row.matches('[role="button"], button') || row.querySelector('[role="button"], button')) {
-          const value = row.textContent.trim();
-          earlier = /^\d+$/.test(value);
-          if (earlier) count += Number(value);
+        } else if (row.matches('.kQ, .kx')) {
+          // Gmail represents a folded group with spacer rows and one count button.
+          earlier = true;
+          const control = row.querySelector('.adx[role="button"][aria-expanded="false"]');
+          if (control && /^\d+$/.test(control.textContent.trim())) {
+            count += Number(control.textContent.trim());
+            groups.push(control);
+          }
         }
       }
       row.toggleAttribute('data-sparky-earlier', earlier);
@@ -118,6 +120,15 @@
     view.history.hidden = !count;
     view.history.setAttribute('aria-expanded', String(!view.folded));
     list.toggleAttribute('data-sparky-folded', Boolean(count && view.folded));
+
+    if (!view.folded) {
+      for (const control of groups) {
+        if (!view.revealedGroups.has(control)) {
+          view.revealedGroups.add(control);
+          control.click();
+        }
+      }
+    }
 
     const native = panel.querySelector('.amr .amn:has(.ams):not(.a3s *, [contenteditable="true"] *)');
     const actions = {};
@@ -139,82 +150,66 @@
       actions[control.textContent] = node;
     }
     view.actions = actions;
-    const editing = !!panel.querySelector('.btDi4d [contenteditable="true"]');
-    for (const control of view.dock.children) control.disabled = editing || !actions[control.textContent];
+    for (const control of view.dock.children) control.disabled = !actions[control.textContent];
     // Keep Gmail's own controls usable if its footer layout or language changes.
     const useDock = !native || Boolean(actions.Reply || actions['Reply all']) && Boolean(actions.Forward);
-    view.dock.hidden = !useDock;
+    const editors = panel.querySelectorAll(':is(.btDi4d, .hx) [contenteditable="true"][role="textbox"]:not(.a3s *, [role="dialog"] *)');
+    view.dock.hidden = !useDock || Array.from(editors).some(editor => editor.checkVisibility());
     if (view.dock.parentElement !== panel) panel.append(view.dock);
   }
 
-  function sync() {
-    frame = 0;
-    const lists = discover ? (desktop.matches ? [...document.querySelectorAll(listSelector)] : []) : [...views.keys()];
-    discover = false;
-    for (const [list, view] of views) {
-      if (lists.includes(list) && view.tools.isConnected) continue;
-      if (view.viewport.style.getPropertyValue('--sparky-reader-anchor') === view.dock.style.positionAnchor) {
-        view.viewport.style.removeProperty('--sparky-reader-anchor');
-      }
-      view.tools.remove();
-      view.dock.remove();
-      list.removeAttribute('data-sparky-folded');
-      for (const row of list.children) row.removeAttribute('data-sparky-earlier');
-      views.delete(list);
+  function remove(view) {
+    const { list, viewport, dock } = view;
+    if (viewport.style.getPropertyValue('--sparky-reader-anchor') === dock.style.positionAnchor) {
+      viewport.style.removeProperty('--sparky-reader-anchor');
     }
-    for (const list of lists) {
-      if (list.closest('.a3s, [contenteditable="true"]')) continue;
-      const view = views.get(list);
-      if (!view) refresh(mount(list, list.closest('.a98.iY')));
-      else if (dirtyPanels.has(view.panel)) refresh(view);
-    }
-    dirtyPanels.clear();
+    view.tools.remove();
+    dock.remove();
+    list.removeAttribute('data-sparky-folded');
+    for (const row of list.children) row.removeAttribute('data-sparky-earlier');
+    views.delete(list);
   }
 
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(sync);
-  }
-  window.addEventListener('hashchange', () => {
-    for (const view of views.values()) {
-      view.folded = studioPreferences.current.folded;
-      dirtyPanels.add(view.panel);
-    }
-    discover = true;
-    schedule();
-  });
-  const observer = new MutationObserver(records => {
-    for (const record of records) {
-      const target = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
-      if (!target || target.closest('.a3s,.sparky-thread-tools,.sparky-action-dock')) continue;
-      if (target.closest('[contenteditable="true"]') && record.attributeName !== 'contenteditable') continue;
-      const panel = target.closest('.a98.iY');
-      if (panel) dirtyPanels.add(panel);
-      if (record.type === 'childList') {
-        for (const node of [...record.addedNodes, ...record.removedNodes]) {
-          if (node.nodeType === Node.ELEMENT_NODE &&
-              (node.matches('[role="list"], .sparky-thread-tools') || node.querySelector('.hx > [role="list"], .sparky-thread-tools'))) discover = true;
-        }
+  watchThreadRoots('.a98.iY', panel => {
+    let frame = 0;
+    function sync() {
+      frame = 0;
+      const lists = new Set([...panel.querySelectorAll(listSelector)].filter(list =>
+        !list.closest('.a3s, [contenteditable="true"]') && list.closest('.a98.iY') === panel));
+      for (const view of views.values()) {
+        if (view.panel === panel && (!lists.has(view.list) || !view.tools.isConnected)) remove(view);
       }
+      for (const list of lists) refresh(views.get(list) || mount(list, panel));
     }
-    if (discover || dirtyPanels.size) schedule();
-  });
-  function activate() {
-    observer.disconnect();
-    discover = true;
-    if (desktop.matches) observer.observe(document.body, {
+    const observer = new MutationObserver(records => {
+      if (frame) return;
+      const relevant = records.some(record => {
+        const target = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+        if (!target || target.closest('.a3s,.sparky-thread-tools,.sparky-action-dock')) return false;
+        return record.attributeName === 'contenteditable' || !target.closest('[contenteditable="true"]');
+      });
+      if (relevant) frame = requestAnimationFrame(sync);
+    });
+    sync();
+    observer.observe(panel, {
       subtree: true, childList: true, characterData: true, attributes: true,
       attributeFilter: ['aria-expanded','aria-label','title','data-tooltip','contenteditable','aria-disabled','disabled','hidden','aria-hidden']
     });
-    sync();
-  }
-  studioPreferences.subscribe((next, previous) => {
-    if (next.folded === previous.folded) return;
-    for (const view of views.values()) {
-      view.folded = next.folded;
-      dirtyPanels.add(view.panel);
-    }
-    schedule();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      for (const view of views.values()) if (view.panel === panel) remove(view);
+    };
   });
-  desktop.addEventListener('change', activate);
-  activate();
+
+  function resetFolding() {
+    for (const view of views.values()) {
+      view.folded = studioPreferences.current.folded;
+      refresh(view);
+    }
+  }
+  window.addEventListener('hashchange', resetFolding);
+  studioPreferences.subscribe((next, previous) => {
+    if (next.folded !== previous.folded) resetFolding();
+  });
 })();
