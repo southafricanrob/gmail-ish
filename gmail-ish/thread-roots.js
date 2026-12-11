@@ -2,7 +2,7 @@
 // own container for detailed changes and returns a cleanup function when mounted.
 const watchThreadRoots = (() => {
   const desktop = matchMedia('(min-width: 760px) and (forced-colors: none)');
-  const ignored = '.a3s, [contenteditable="true"], .sparky-thread-tools, .sparky-action-dock';
+  const ignored = '.a3s, [contenteditable="true"], .gmail-ish-thread-tools, .gmail-ish-action-dock';
   const features = [];
   let selector;
 

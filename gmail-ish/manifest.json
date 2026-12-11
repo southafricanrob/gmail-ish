@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Gmail-ish",
-  "version": "1.4.2",
-  "description": "Personalise the colours, sidebar and conversations in desktop Gmail.",
+  "version": "1.4.3",
+  "description": "Customise the colours, sidebar and conversations in desktop Gmail.",
   "content_scripts": [
     {
       "matches": [

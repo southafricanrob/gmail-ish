@@ -37,14 +37,14 @@
 
   function mount(list, panel) {
     const tools = document.createElement('div');
-    tools.className = 'sparky-thread-tools';
+    tools.className = 'gmail-ish-thread-tools';
     const view = { list, panel, tools, history: button('Earlier messages'),
       avatars: document.createElement('span'), label: document.createElement('span'), dock: document.createElement('div'), folded: studioPreferences.current.folded };
     view.history.dataset.history = '';
-    view.avatars.className = 'sparky-history-avatars';
+    view.avatars.className = 'gmail-ish-history-avatars';
     view.avatars.setAttribute('aria-hidden', 'true');
     view.history.replaceChildren(view.avatars, view.label);
-    view.dock.className = 'sparky-action-dock';
+    view.dock.className = 'gmail-ish-action-dock';
     view.dock.setAttribute('role', 'group');
     view.dock.setAttribute('aria-label', 'Message actions');
     view.actions = {};
@@ -54,8 +54,8 @@
       viewport = viewport.parentElement;
     }
     view.viewport = viewport || document.documentElement;
-    const anchor = '--sparky-reader-' + (++readerId);
-    view.viewport.style.setProperty('--sparky-reader-anchor', anchor);
+    const anchor = '--gmail-ish-reader-' + (++readerId);
+    view.viewport.style.setProperty('--gmail-ish-reader-anchor', anchor);
     view.dock.style.positionAnchor = anchor;
     panel.append(view.dock);
     for (const [label, path] of Object.entries({
@@ -112,14 +112,14 @@
           }
         }
       }
-      row.toggleAttribute('data-sparky-earlier', earlier);
+      row.toggleAttribute('data-gmail-ish-earlier', earlier);
     }
     updateAvatars(view, rows);
     const label = count + ' earlier message' + (count === 1 ? '' : 's');
     if (view.label.textContent !== label) view.label.textContent = label;
     view.history.hidden = !count;
     view.history.setAttribute('aria-expanded', String(!view.folded));
-    list.toggleAttribute('data-sparky-folded', Boolean(count && view.folded));
+    list.toggleAttribute('data-gmail-ish-folded', Boolean(count && view.folded));
 
     if (!view.folded) {
       for (const control of groups) {
@@ -160,13 +160,13 @@
 
   function remove(view) {
     const { list, viewport, dock } = view;
-    if (viewport.style.getPropertyValue('--sparky-reader-anchor') === dock.style.positionAnchor) {
-      viewport.style.removeProperty('--sparky-reader-anchor');
+    if (viewport.style.getPropertyValue('--gmail-ish-reader-anchor') === dock.style.positionAnchor) {
+      viewport.style.removeProperty('--gmail-ish-reader-anchor');
     }
     view.tools.remove();
     dock.remove();
-    list.removeAttribute('data-sparky-folded');
-    for (const row of list.children) row.removeAttribute('data-sparky-earlier');
+    list.removeAttribute('data-gmail-ish-folded');
+    for (const row of list.children) row.removeAttribute('data-gmail-ish-earlier');
     views.delete(list);
   }
 
@@ -185,7 +185,7 @@
       if (frame) return;
       const relevant = records.some(record => {
         const target = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
-        if (!target || target.closest('.a3s,.sparky-thread-tools,.sparky-action-dock')) return false;
+        if (!target || target.closest('.a3s,.gmail-ish-thread-tools,.gmail-ish-action-dock')) return false;
         return record.attributeName === 'contenteditable' || !target.closest('[contenteditable="true"]');
       });
       if (relevant) frame = requestAnimationFrame(sync);

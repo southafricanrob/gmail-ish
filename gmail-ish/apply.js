@@ -21,19 +21,19 @@
     const action = theme?.action ?? accent;
     const ink = theme?.light ? '#323a3c' : '#ffffff';
     const palette = {
-      '--sparky-nav-surface': sidebar, '--sparky-action': action,
-      '--sparky-nav-text': ink, '--sparky-nav-muted': theme?.light ? '#495257' : '#e8edef',
+      '--gmail-ish-nav-surface': sidebar, '--gmail-ish-action': action,
+      '--gmail-ish-nav-text': ink, '--gmail-ish-nav-muted': theme?.light ? '#495257' : '#e8edef',
       '--studio-icon-invert': theme?.light ? '0' : '1',
-      '--sparky-nav-hover': 'color-mix(in srgb, ' + sidebar + ' 90%, ' + ink + ')',
-      '--sparky-nav-active': 'color-mix(in srgb, ' + sidebar + ' 82%, ' + ink + ')',
-      '--sparky-secondary': theme?.tint ?? 'color-mix(in srgb, ' + accent + ' 14%, white)',
-      '--sparky-on-secondary': theme?.light ? action : sidebar, '--studio-selection': action,
+      '--gmail-ish-nav-hover': 'color-mix(in srgb, ' + sidebar + ' 90%, ' + ink + ')',
+      '--gmail-ish-nav-active': 'color-mix(in srgb, ' + sidebar + ' 82%, ' + ink + ')',
+      '--gmail-ish-secondary': theme?.tint ?? 'color-mix(in srgb, ' + accent + ' 14%, white)',
+      '--gmail-ish-on-secondary': theme?.light ? action : sidebar, '--studio-selection': action,
       '--studio-mid': sidebar, '--studio-end': theme?.end ?? 'color-mix(in srgb, ' + sidebar + ' 78%, ' + action + ')'
     };
     for (const [key, value] of Object.entries(palette)) {
       style.setProperty(key, value);
     }
-    style.setProperty('--sparky-rail-width', width === 'compact' ? '176px' : '208px');
+    style.setProperty('--gmail-ish-rail-width', width === 'compact' ? '176px' : '208px');
   }
   studioPreferences.subscribe(apply);
 })();

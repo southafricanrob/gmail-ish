@@ -6,11 +6,11 @@
     if (!desktop.matches || !(target instanceof Element) || !target.matches('.Nu, .Tm')) return;
     if (!timers.has(target)) {
       if (!target.querySelector('tr.zA')) return;
-      target.setAttribute('data-sparky-scrolling', '');
+      target.setAttribute('data-gmail-ish-scrolling', '');
     }
     clearTimeout(timers.get(target));
     timers.set(target, setTimeout(() => {
-      target.removeAttribute('data-sparky-scrolling');
+      target.removeAttribute('data-gmail-ish-scrolling');
       timers.delete(target);
     }, 650));
   }, { capture: true, passive: true });
